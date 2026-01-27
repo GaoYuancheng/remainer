@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import ReminderEditor from "./components/ReminderEditor";
 import SettingsPanel from "./components/SettingsPanel";
 import type { AppSettings, ReminderContent } from "./types";
@@ -57,10 +57,7 @@ const App: React.FC = () => {
     intervalId = null;
   };
 
-  const startInterval = (
-    newSettings: AppSettings = settings,
-    newContent: ReminderContent = reminderContent,
-  ) => {
+  const startInterval = (newSettings: AppSettings = settings) => {
     if (intervalId) {
       endInterval();
     }
@@ -96,7 +93,7 @@ const App: React.FC = () => {
   const handleContentChange = (newContent: ReminderContent) => {
     setReminderContent(newContent);
     saveReminderContent(newContent);
-    startInterval(settings, newContent);
+    startInterval(settings);
   };
 
   // 切换提醒状态
@@ -116,7 +113,7 @@ const App: React.FC = () => {
       setReminderContent(savedContent);
 
       // 启动定时器
-      startInterval(savedSettings, savedContent);
+      startInterval(savedSettings);
     };
 
     loadData();
