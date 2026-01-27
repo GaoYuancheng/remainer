@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "straight_back_reminder",
+  "productName": "挺背提醒",
   "version": "0.1.0",
   "identifier": "reminder",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "straight_back_reminder",
+        "title": "挺背提醒",
         "width": 350,
         "height": 600,
         "resizable": true,
