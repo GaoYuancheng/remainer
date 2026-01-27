@@ -1,8 +1,8 @@
-import type { AppSettings, ReminderContent } from '../types';
+import type { AppSettings, ReminderContent } from "../types";
 
 // 存储键名
-const SETTINGS_KEY = 'remainer_settings';
-const CONTENT_KEY = 'remainer_content';
+const SETTINGS_KEY = "reminder_settings";
+const CONTENT_KEY = "reminder_content";
 
 /**
  * 保存设置到本地存储
@@ -13,7 +13,7 @@ export const saveSettings = async (settings: AppSettings): Promise<void> => {
     // 使用localStorage存储设置
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
   } catch (error) {
-    console.error('保存设置失败:', error);
+    console.error("保存设置失败:", error);
   }
 };
 
@@ -29,7 +29,7 @@ export const loadSettings = async (): Promise<AppSettings> => {
       return JSON.parse(storedSettings);
     }
   } catch (error) {
-    console.error('加载设置失败:', error);
+    console.error("加载设置失败:", error);
   }
   // 返回默认设置
   return {
@@ -45,12 +45,14 @@ export const loadSettings = async (): Promise<AppSettings> => {
  * 保存提醒内容到本地存储
  * @param content 提醒内容
  */
-export const saveReminderContent = async (content: ReminderContent): Promise<void> => {
+export const saveReminderContent = async (
+  content: ReminderContent,
+): Promise<void> => {
   try {
     // 使用localStorage存储提醒内容
     localStorage.setItem(CONTENT_KEY, JSON.stringify(content));
   } catch (error) {
-    console.error('保存提醒内容失败:', error);
+    console.error("保存提醒内容失败:", error);
   }
 };
 
@@ -66,10 +68,10 @@ export const loadReminderContent = async (): Promise<ReminderContent> => {
       return JSON.parse(storedContent);
     }
   } catch (error) {
-    console.error('加载提醒内容失败:', error);
+    console.error("加载提醒内容失败:", error);
   }
   // 返回默认提醒内容
   return {
-    text: '该休息了！',
+    text: "该休息了！",
   };
 };
