@@ -28,9 +28,10 @@ const App: React.FC = () => {
     text: "挺直背板！",
   });
   const [isRunning, setIsRunning] = useState<boolean>(true);
+  const [countdown, setCountdown] = useState<number>(0);
 
   // 发送通知
-  const triggerNotification = useCallback(async () => {
+  const triggerNotification = async () => {
     try {
       // 检查是否在休息时间段内
       if (isInRestPeriod(settings)) {
@@ -47,7 +48,7 @@ const App: React.FC = () => {
     } catch (error) {
       console.error("发送通知失败:", error);
     }
-  }, [settings, reminderContent]);
+  };
 
   // 处理提醒逻辑
 
@@ -56,35 +57,46 @@ const App: React.FC = () => {
     intervalId = null;
   };
 
-  const startInterval = () => {
+  const startInterval = (
+    newSettings: AppSettings = settings,
+    newContent: ReminderContent = reminderContent,
+  ) => {
     if (intervalId) {
       endInterval();
     }
     // 立即检查是否需要发送通知
     // triggerNotification();
 
-    // 设置定时器，按照设定的间隔发送通知
-    intervalId = setInterval(
-      () => {
-        triggerNotification();
-      },
-      settings.reminderInterval * 60 * 1000,
-      // 3000,
-    );
+    // 初始化倒计时（转换为秒）
+    setCountdown(newSettings.reminderInterval * 60);
+
+    // 设置定时器，每秒更新倒计时
+    intervalId = setInterval(() => {
+      setCountdown((prevCountdown) => {
+        if (prevCountdown <= 1) {
+          // 倒计时结束，发送通知
+          triggerNotification();
+          // 重新开始倒计时
+          return newSettings.reminderInterval * 60;
+        }
+        // 倒计时减1
+        return prevCountdown - 1;
+      });
+    }, 1000);
   };
 
   // 处理设置变化
   const handleSettingsChange = (newSettings: AppSettings) => {
     setSettings(newSettings);
     saveSettings(newSettings);
-    startInterval();
+    startInterval(newSettings);
   };
 
   // 处理提醒内容变化
   const handleContentChange = (newContent: ReminderContent) => {
     setReminderContent(newContent);
     saveReminderContent(newContent);
-    startInterval();
+    startInterval(settings, newContent);
   };
 
   // 切换提醒状态
@@ -102,6 +114,9 @@ const App: React.FC = () => {
       // 加载提醒内容
       const savedContent = await loadReminderContent();
       setReminderContent(savedContent);
+
+      // 启动定时器
+      startInterval(savedSettings, savedContent);
     };
 
     loadData();
@@ -120,7 +135,14 @@ const App: React.FC = () => {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>挺背提醒</h1>
+        <div>
+          <h1>挺背提醒</h1>
+          {isRunning && (
+            <div className="countdown-display">
+              下次提醒: {Math.floor(countdown / 60)}分{countdown % 60}秒
+            </div>
+          )}
+        </div>
         <div className="header-buttons">
           <button
             className={`toggle-button ${isRunning ? "running" : "paused"}`}

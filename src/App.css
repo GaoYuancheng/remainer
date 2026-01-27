@@ -40,6 +40,15 @@ body {
 .app-header h1 {
   font-size: 24px;
   font-weight: 600;
+  margin-bottom: 8px;
+}
+
+/* 倒计时显示 */
+.countdown-display {
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.9;
+  margin-top: 4px;
 }
 
 /* 头部按钮容器 */
