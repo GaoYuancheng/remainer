@@ -26,6 +26,6 @@ tauri-plugin-log = "2"
 tauri-plugin-notification = "2"
 
 # 明确指定time包版本，确保与rustc 1.87.0兼容
-time = "0.3.45"
+time = "0.3.46"
 time-core = "0.1.7"
 time-macros = "0.2.25"
