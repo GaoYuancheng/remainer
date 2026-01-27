@@ -30,8 +30,8 @@ jobs:
           version: 8
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt, clippy
+        # with:
+        #   components: rustfmt, clippy
 
       - name: Install Rust x86_64 target (macOS-intel only)
         if: matrix.os == 'macos-latest'
