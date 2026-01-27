@@ -23,15 +23,15 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 20
       - name: Setup pnpm
         uses: pnpm/action-setup@v2
         with:
-          version: 8
+          version: 10
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
-        # with:
-        #   components: rustfmt, clippy
+        with:
+          components: rustfmt, clippy
 
       - name: Install Rust x86_64 target (macOS-intel only)
         if: matrix.os == 'macos-latest'
