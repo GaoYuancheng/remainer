@@ -3,7 +3,11 @@ import ReminderEditor from "./components/ReminderEditor";
 import SettingsPanel from "./components/SettingsPanel";
 import type { AppSettings, ReminderContent } from "./types";
 import { isInRestPeriod } from "./utils/time";
-import { invoke } from "@tauri-apps/api/core";
+import {
+  isPermissionGranted,
+  requestPermission,
+  sendNotification,
+} from "@tauri-apps/plugin-notification";
 import {
   saveReminderContent,
   loadReminderContent,
@@ -31,7 +35,7 @@ const App: React.FC = () => {
   const [countdown, setCountdown] = useState<number>(0);
 
   // 发送通知
-  const triggerNotification = async () => {
+  const triggerNotification = async (newContent: ReminderContent) => {
     try {
       // 检查是否在休息时间段内
       if (isInRestPeriod(settings)) {
@@ -39,13 +43,21 @@ const App: React.FC = () => {
         return;
       }
 
-      // 调用后端发送系统通知
-      await invoke("send_notification", {
-        title: "挺背提醒",
-        body: reminderContent.text,
-      });
-      console.log("通知发送成功:", reminderContent.text);
+      let permissionGranted = await isPermissionGranted();
+      if (!permissionGranted) {
+        const permission = await requestPermission();
+        permissionGranted = permission === "granted";
+      }
+      if (permissionGranted) {
+        // 发送系统通知
+        await sendNotification({
+          title: "挺背提醒",
+          body: newContent.text,
+        });
+        console.log("通知发送成功:", newContent);
+      }
     } catch (error) {
+      window.alert("发送通知失败，请检查权限设置");
       console.error("发送通知失败:", error);
     }
   };
@@ -57,7 +69,10 @@ const App: React.FC = () => {
     intervalId = null;
   };
 
-  const startInterval = (newSettings: AppSettings = settings) => {
+  const startInterval = (
+    newSettings: AppSettings = settings,
+    newContent: ReminderContent = reminderContent,
+  ) => {
     if (intervalId) {
       endInterval();
     }
@@ -72,7 +87,7 @@ const App: React.FC = () => {
       setCountdown((prevCountdown) => {
         if (prevCountdown <= 1) {
           // 倒计时结束，发送通知
-          triggerNotification();
+          triggerNotification(newContent);
           // 重新开始倒计时
           return newSettings.reminderInterval * 60;
         }
@@ -113,7 +128,7 @@ const App: React.FC = () => {
       setReminderContent(savedContent);
 
       // 启动定时器
-      startInterval(savedSettings);
+      startInterval(savedSettings, savedContent);
     };
 
     loadData();
@@ -122,7 +137,7 @@ const App: React.FC = () => {
   // 立即发送提醒测试
   const testNotification = async () => {
     try {
-      await triggerNotification();
+      await triggerNotification(reminderContent);
       console.log("测试提醒发送成功");
     } catch (error) {
       console.error("测试提醒发送失败:", error);
