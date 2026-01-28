@@ -3,7 +3,7 @@ import ReminderEditor from "./components/ReminderEditor";
 import SettingsPanel from "./components/SettingsPanel";
 import type { AppSettings, ReminderContent } from "./types";
 import { isInRestPeriod } from "./utils/time";
-import { sendNotification } from "@tauri-apps/plugin-notification";
+import { invoke } from "@tauri-apps/api/core";
 import {
   saveReminderContent,
   loadReminderContent,
@@ -39,8 +39,8 @@ const App: React.FC = () => {
         return;
       }
 
-      // 发送系统通知
-      await sendNotification({
+      // 调用后端发送系统通知
+      await invoke("send_notification", {
         title: "挺背提醒",
         body: reminderContent.text,
       });
